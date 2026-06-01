@@ -1,6 +1,7 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
+#include<stdbool.h>
 
 #define FICHIER "student.txt"
 #define CONFIG_FILE "config.dat"
@@ -19,7 +20,8 @@ int getNextId(void);
 void saveLastId(int id);
 void exporterEnTexte(void);
 void ajouterEtudiants(void);
-
+void afficherEtudiants(void);
+void rechrcherEtudiant(void);
 
 int main (){
     int choix;
@@ -36,6 +38,12 @@ int main (){
 
             case 1:
                 ajouterEtudiants();
+            break;
+            case 2:
+                afficherEtudiants();
+            break;
+            case 3:
+                rechrcherEtudiant();
             break;
             case 7: 
                 exporterEnTexte(); 
@@ -163,4 +171,77 @@ void exporterEnTexte() {
     fclose(texte);
     
     printf("Export termine ! Fichier 'etudiants.txt' cree.\n");
+}
+
+
+    bool estVide(){
+        FILE *f = fopen(FICHIER,"rb");
+        if(f == NULL){
+            fclose(f);
+            return true;
+        }
+        fclose(f);
+        return false;
+    }
+
+void afficherEtudiants(){
+    if(estVide()){
+        printf("Aucun etudiant a afficher ou fichier inexistant !\n");
+        return;
+    }
+
+    FILE *f = fopen(FICHIER,"rb");
+
+    Etudiant e;
+    int count = 0;
+
+    printf("\n--- Liste des etudiants ---\n");
+    printf("%-5s | %-20s | %-20s | %-10s\n", "ID", "NOM", "PRENOM", "NOTE");
+    printf("-------------------------------------------------------------\n");
+
+    while(fread(&e,sizeof(Etudiant),1,f)){
+        printf("%-5d | %-20s | %-20s | %-10.2f\n", e.id, e.nom, e.prenom, e.note);
+        count++;
+    }
+
+    if(count == 0){
+        printf("Aucun etudiant a afficher !\n");
+    }
+
+    else{
+        printf("-------------------------------------------------------------\n");
+        printf("Total: %d etudiant(s)\n", count);
+    }
+
+    fclose(f);
+
+}
+
+void rechrcherEtudiant(){
+    if(estVide()){
+        printf("Aucun etudiant a rechercher ou fichier inexistant !\n");
+        return;
+    }
+
+    FILE *f = fopen(FICHIER,"rb");
+    int id;
+    Etudiant e;
+    int trouve = 0;
+
+    printf("\n--- Rechercher un etudiant ---\n");
+    printf("Entrez l'ID de l'etudiant: ");
+    scanf("%d", &id);
+
+    while(fread(&e,sizeof(Etudiant),1,f)){
+        if(e.id == id){
+            printf("Etudiant trouve !\n");
+            printf("%-5d | %-20s | %-20s | %-10.2f\n", e.id, e.nom, e.prenom, e.note);
+            trouve = 1;
+            break;
+        }
+    }
+    if(!trouve){
+        printf("Etudiants avec id %d nexiste pas !\n",id);
+    }
+    fclose(f);
 }
